@@ -59,7 +59,8 @@
   var OWNER = 'vikasprajapati.dev@gmail.com';
 
   /* typed example requests in the placeholder, until the visitor starts typing */
-  var examples = ['Sync my Amazon orders and stock with Shopify', 'An AI agent that answers customer emails', 'A dashboard for sales and ads across my stores',
+  var examples = (msg && msg.getAttribute('data-examples') || '').split('|').filter(Boolean);
+  if (!examples.length) examples = ['Sync my Amazon orders and stock with Shopify', 'An AI agent that answers customer emails', 'A dashboard for sales and ads across my stores',
     'Connect our ERP to our online store', 'A website for my clinic with online booking'];
   if (!reduce && msg) {
     var ei = 0, ci = 0, del = false, typing = true;
@@ -137,7 +138,7 @@
     fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ access_key: form.getAttribute('data-web3forms-key'), subject: 'Services: project request from ' + data.name,
-        from_name: 'Services page', replyto: data.email, name: data.name, email: data.email, phone: data.phone || '-',
+        from_name: 'Services page', replyto: data.email, name: data.name, email: data.email, phone: data.phone || '-', page: location.pathname,
         message: data.message, botcheck: '' })
     }).then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
@@ -194,9 +195,9 @@
   }
 
   /* ---------------- scroll reveals, counters, the growth curve ---------------- */
-  var revealSel = '.strip-in, #how h2, .how, .work h2, .tile, .head, .svc li, .auto, .auto-foot, .panel-dark, .proof-in > div, .faq-in, .close-card';
+  var revealSel = '.strip-in, #how h2, .how, .work h2, .tile, .head, .svc li, .auto, .panel-dark, .rv, .pband, .proof-in > div, .faq-in, .close-card';
   var reveals = $$(revealSel);
-  reveals.forEach(function (el, k) { el.setAttribute('data-reveal', ''); if (el.matches('.tile, .svc li')) el.style.setProperty('--d', (k % 3) * 90 + 'ms'); });
+  reveals.forEach(function (el, k) { el.setAttribute('data-reveal', ''); if (el.matches('.tile, .svc li, .case, .flow4 > li, .princ > li')) el.style.setProperty('--d', (k % 3) * 90 + 'ms'); });
   function countUp(el) {
     var to = +el.getAttribute('data-count'); if (reduce) { el.textContent = to; return; }
     var t0 = null; (function f(ts) { if (!t0) t0 = ts; var p = Math.min((ts - t0) / 1400, 1); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(performance.now());
