@@ -408,3 +408,150 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3
 .svc li.whole { grid-column: 1 / -1; }
 @media (max-width: 1100px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .svc { grid-template-columns: 1fr; } .svc li.whole { grid-template-columns: 1fr; } }
+
+/* ======================================================================
+   Home page pass (9 Dec 2026): fit the first screen on laptops, one
+   orchestrated entrance, scroll-aware header, softer pane changes.
+   ====================================================================== */
+
+/* nav: links centred, the project button at the right edge */
+.nav-in > nav { margin-inline: auto; }
+.links { margin: 0; }
+.nav { transition: transform .45s var(--ease), background-color .3s, box-shadow .3s, backdrop-filter .3s; }
+.nav.tucked { transform: translateY(-100%); }
+
+/* hero sized by width AND height, so headline, box and chips share the first screen */
+.hero { min-height: 0; padding: clamp(96px, 15svh, 150px) 0 clamp(56px, 9svh, 110px); }
+.hero h1 { font-size: clamp(36px, min(5.4vw, 8.4svh), 74px); max-width: 17ch; }
+.sub { margin-top: clamp(12px, 2.2svh, 20px); max-width: 56ch; font-size: clamp(17px, min(1.4vw, 2.6svh), 20px); }
+.ask { margin-top: clamp(20px, 3.4svh, 34px); }
+.ask textarea { min-height: clamp(52px, 8svh, 76px); }
+.chips { margin-top: clamp(12px, 2svh, 18px); }
+
+/* the entrance: one authored moment, from visible defaults (no JS = no animation) */
+.hero h1 .ln { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero h1 .wi { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 .wi { animation: wordUp .95s var(--ease) both; animation-delay: calc(120ms + var(--i, 0) * 55ms); }
+  .hero .sub { animation: softUp .8s var(--ease) both; animation-delay: .55s; }
+  .hero .ask { animation: boxIn .9s var(--ease) both; animation-delay: .7s; }
+  .hero .chip { animation: softUp .6s var(--ease) both; animation-delay: calc(.9s + var(--i, 0) * 60ms); }
+  .hero .hero-shots img { animation: softUp .8s var(--ease) both; animation-delay: calc(1s + var(--i, 0) * 90ms); }
+  .float { animation: floatIn 1.2s var(--ease) both, bob 9s ease-in-out 1.2s infinite alternate; }
+  .f1, .f2 { --from: -60px; } .f3, .f4 { --from: 60px; }
+  .f1 { animation-delay: .45s, 1.65s; } .f2 { animation-delay: .6s, 1.8s; } .f3 { animation-delay: .5s, 1.7s; } .f4 { animation-delay: .65s, 1.85s; }
+}
+@keyframes wordUp { from { transform: translateY(108%); } }
+@keyframes softUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes boxIn { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@keyframes floatIn { from { opacity: 0; translate: var(--from, 0) 24px; } }
+.js .float { opacity: 1; }
+.float { will-change: transform; }
+.float > img { transition: transform .9s var(--ease); }
+
+/* scroll parallax target (set by JS) */
+.float { transform: rotate(var(--rot, 0deg)) translate3d(0, var(--py, 0px), 0); }
+.f1 { --rot: -7deg; } .f2 { --rot: 5deg; } .f3 { --rot: 6deg; } .f4 { --rot: -5deg; }
+
+/* request box grows a little when you start typing */
+.ask { transition: box-shadow .3s var(--ease), transform .4s var(--ease); }
+.ask:focus-within { transform: translateY(-2px); }
+
+/* how-it-works: panes change with a soft focus shift */
+.pane { filter: blur(6px); transition: opacity .55s var(--ease), transform .7s var(--ease), filter .6s var(--ease); }
+.pane.on { filter: none; }
+
+/* phones: chips in one swipeable row, edges fading out */
+@media (max-width: 640px) {
+  .chips { flex-wrap: nowrap; justify-content: flex-start; width: calc(100% + 2 * var(--pad)); margin-inline: calc(-1 * var(--pad)); padding: 4px var(--pad) 10px;
+    overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; }
+  .hero { padding-top: 92px; }
+  .hero h1 { font-size: clamp(34px, 10.4vw, 44px); }
+}
+/* short laptop screens: keep everything above the fold */
+@media (min-width: 641px) and (max-height: 700px) {
+  .who, .sub .me { width: 26px; height: 26px; }
+  .ask textarea { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float { transform: rotate(var(--rot, 0deg)); }
+  .nav.tucked { transform: none; }
+}
+
+/* ======================================================================
+   SEO + automation pass (9 Dec 2026)
+   ====================================================================== */
+
+/* nine services: three across, two on tablets (the odd one spans), one on phones */
+.svc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .svc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .svc li:nth-child(9) { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .svc { grid-template-columns: 1fr; } }
+
+/* automation: by-hand jobs on the left, the run that replaces them on the right */
+.auto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.jobs li { border-top: 1px solid var(--line-2); }
+.jobs li:last-child { border-bottom: 1px solid var(--line-2); }
+.jobs button { position: relative; display: grid; gap: 3px; width: 100%; padding: 14px 0 15px; }
+.jobs .was { font-size: 14px; line-height: 1.4; color: var(--ink-3); }
+.jobs b { font-size: 16px; font-weight: 600; color: var(--ink-3); transition: color .3s; }
+.jobs li.on b, .jobs button:hover b { color: var(--ink); }
+.jobs button::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--blue); }
+.jobs li.on button::after { width: 100%; animation: progress var(--dur, 6s) linear; }
+.jobs.paused li.on button::after { animation-play-state: paused; }
+
+.runs { --step: 650ms; --base: 350ms; position: relative; display: grid; padding: clamp(16px, 3.4vw, 40px); border-radius: var(--r-lg);
+  background: linear-gradient(160deg, #EAF2FD 0%, #D8E7FB 55%, #C7DBF7 100%); box-shadow: var(--shadow); }
+.run { grid-area: 1 / 1; align-self: center; padding: 22px 24px 24px; border-radius: var(--r); background: #fff; box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(.985); transition: opacity .45s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
+.run.on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+.run-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.run-head h3 { font-size: 17px; }
+.run-when { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+.run-when svg { width: 16px; height: 16px; flex: none; }
+.run-state { display: grid; justify-items: end; flex: none; }
+.run-state span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.s-run { background: #EAF1FD; color: var(--blue-ink); opacity: 0; }
+.s-run::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.s-done { background: #E6F4EA; color: #17663A; }
+.run-steps { display: grid; gap: 13px; margin-top: 18px; }
+.run-steps li { position: relative; display: flex; align-items: center; gap: 12px; font-size: 15.5px; line-height: 1.4; }
+.run-steps li + li::before { content: ""; position: absolute; left: 10.5px; top: -12px; height: 11px; width: 1px; background: var(--line-2); }
+.st { width: 22px; height: 22px; flex: none; }
+.st .trk { stroke: var(--line-2); }
+.st .ring { fill: var(--blue); stroke: var(--blue); stroke-dasharray: 57; transform: rotate(-90deg); transform-origin: center; transform-box: fill-box; }
+.st .tick { stroke: #fff; stroke-width: 2.2; stroke-dasharray: 14; }
+.run-out { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: #F1F6FE; font-size: 15px; color: var(--ink-2); }
+.run-out b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.auto-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-top: 20px; }
+.auto-foot .stage-cap { margin: 0; }
+
+/* the run plays: each step's ring fills, its tick draws, then the result and "Done" */
+@media (prefers-reduced-motion: no-preference) {
+  .run.on .ring { animation: ringDraw var(--step) linear both; animation-delay: calc(var(--base) + var(--i) * var(--step)); }
+  .run.on .tick { animation: tickDraw .3s var(--ease) both; animation-delay: calc(var(--base) + (var(--i) + 1) * var(--step) - 90ms); }
+  .run.on .run-steps span { animation: stepText .4s var(--ease) both; animation-delay: calc(var(--base) + var(--i) * var(--step)); }
+  .run.on .run-out { animation: softUp .6s var(--ease) both; animation-delay: calc(var(--base) + var(--n) * var(--step) + 80ms); }
+  .run.on .s-run { animation: stateOut 0s both; animation-delay: calc(var(--base) + var(--n) * var(--step)); }
+  .run.on .s-run::before { animation: pulse 1s ease-in-out infinite alternate; }
+  .run.on .s-done { animation: stateIn .35s var(--ease) both; animation-delay: calc(var(--base) + var(--n) * var(--step)); }
+}
+@keyframes ringDraw { 0% { stroke-dashoffset: 57; fill: rgba(47, 111, 228, 0); } 82% { stroke-dashoffset: 0; fill: rgba(47, 111, 228, 0); } 100% { stroke-dashoffset: 0; fill: rgba(47, 111, 228, 1); } }
+@keyframes tickDraw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes stepText { from { opacity: .45; } to { opacity: 1; } }
+@keyframes stateOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes stateIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
+
+@media (max-width: 960px) {
+  .auto { grid-template-columns: 1fr; }
+  .runs { order: -1; }
+  .jobs li:not(.on) .was { display: none; }
+}
+@media (max-width: 640px) {
+  .run { padding: 18px 16px 20px; }
+  .run-steps li { font-size: 15px; }
+  .auto-foot { align-items: flex-start; flex-direction: column; }
+}
