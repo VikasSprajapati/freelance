@@ -555,3 +555,7 @@ h3 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3
   .run-steps li { font-size: 15px; }
   .auto-foot { align-items: flex-start; flex-direction: column; }
 }
+
+/* privacy line under the contact fields */
+.ask-note { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); }
+.ask-note svg { width: 14px; height: 14px; flex: none; }
